@@ -32,3 +32,9 @@ favourites list — for example, "Tanushka's favourites".
     python app.py
 
 Then open http://127.0.0.1:5000 in your browser.
+
+## Screenshots
+
+![Homepage](homepage.png)
+![Cafe results with map](results.png)
+![Tanushka's favourites](favourites.png)
