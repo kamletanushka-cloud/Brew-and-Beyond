@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cafes | Brew & Beyond</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header>
+        <nav class="navbar">
+            <a href="/" class="logo">Brew <span>&</span> Beyond.</a>
+
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/#explore">Explore Cafes</a>
+                <a href="/#about">About Us</a>
+            </div>
+
+            <a href="/favourites" class="favourites-link">♡ Favourites</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="explore-section results-section">
+
+            <p class="eyebrow">BREW & BEYOND DISCOVERY</p>
+
+            <h2 id="results-heading">Finding cafes...</h2>
+
+            <p id="results-subtitle">
+                Gathering the loveliest coffee spots for you.
+            </p>
+                        <div id="cafe-map"></div>
+
+            <div class="curator-box">
+                     <div class="curator-box">
+                <label for="curator-name">Curate your own list</label>
+                <input
+                    type="text"
+                    id="curator-name"
+                    placeholder="Your name, e.g. Tanushka"
+                >
+                <p>Tap ♡ on any cafe to save it to your list.</p>
+            </div>
+                        <div class="filter-box">
+                <label>
+                    <input type="checkbox" id="filter-contact">
+                    Has phone or website
+                </label>
+                <label>
+                    <input type="checkbox" id="filter-website">
+                    Has website
+                </label>
+                <label>
+                    <input type="checkbox" id="filter-named">
+                    Named cafes only
+                </label>
+            </div>
+
+            <div id="cafe-results">
+                <!-- Cafe cards will appear here using JavaScript -->
+            </div>
+
+            <a href="/" class="back-link">← Search another city</a>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 Brew & Beyond. Made for coffee lovers.</p>
+    </footer>
+
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='js/results.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/results.js') }}"></script>
+
+</body>
+</html>

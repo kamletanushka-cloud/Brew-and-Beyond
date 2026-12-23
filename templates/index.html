@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Brew & Beyond | Find Your Next Favourite Spot</title>
+
+    <meta name="description" content="Discover beautiful cafes, explore new neighbourhoods and find your next favourite coffee spot.">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header>
+        <nav class="navbar">
+            <a href="/" class="logo">Brew <span>&</span> Beyond.</a>
+
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="#explore">Explore Cafes</a>
+                <a href="#about">About Us</a>
+            </div>
+
+            <a href="/favourites" class="favourites-link">♡ Favourites</a>
+        </nav>
+    </header>
+
+    <!-- Main Hero Section -->
+    <main>
+        <section class="hero">
+
+            <p class="eyebrow">YOUR NEXT COFFEE ADVENTURE STARTS HERE</p>
+
+            <h1>
+                Find your next<br>
+                <span>favourite spot.</span>
+            </h1>
+
+            <p class="hero-description">
+                From hidden neighbourhood gems to beautiful coffee corners,
+                discover cafes worth stepping out for.
+            </p>
+
+            <!-- Cafe Search -->
+            <div class="search-container">
+                <input
+                    type="text"
+                    id="location-search"
+                    placeholder="Enter a city or neighbourhood..."
+                >
+
+                <button id="search-button">Explore Cafes →</button>
+            </div>
+
+            <button id="nearby-button" class="nearby-button">
+                ◎ Discover cafes near me
+            </button>
+
+        </section>
+
+        <!-- Cafe Discovery Section -->
+        <section id="explore" class="explore-section">
+
+            <p class="eyebrow">CURATED FOR YOUR NEXT OUTING</p>
+
+            <h2>Places worth discovering.</h2>
+
+            <p>
+                We're getting the coffee map ready.
+                Your next favourite cafe awaits.
+            </p>
+
+            <div id="cafe-results">
+                <!-- Cafe cards will appear here using JavaScript -->
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer id="about">
+        <p>© 2026 Brew & Beyond. Made for coffee lovers.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

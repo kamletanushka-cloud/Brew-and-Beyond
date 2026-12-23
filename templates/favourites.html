@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Favourites | Brew & Beyond</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header>
+        <nav class="navbar">
+            <a href="/" class="logo">Brew <span>&</span> Beyond.</a>
+
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/#explore">Explore Cafes</a>
+                <a href="/#about">About Us</a>
+            </div>
+
+            <a href="/favourites" class="favourites-link">♡ Favourites</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="explore-section results-section">
+
+            <p class="eyebrow">YOUR PERSONAL COLLECTION</p>
+
+            <h2 id="favourites-heading">My Favourite Cafés</h2>
+
+            <p>
+                Your saved coffee corners, curated by you,
+                all in one place.
+            </p>
+
+            <div id="favourites-list">
+                Loading your favourites...
+            </div>
+
+            <a href="/" class="back-link">← Discover more cafes</a>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 Brew & Beyond. Made for coffee lovers.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/favourites.js') }}"></script>
+
+</body>
+</html>

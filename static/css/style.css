@@ -1,0 +1,518 @@
+
+/* =================================
+   BREW & BEYOND
+   Premium Cafe Discovery Website
+================================= */
+
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+/* 1. Global Settings */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --cream: #F8F5EF;
+    --ivory: #F1EBE1;
+    --beige: #E5D8C7;
+    --caramel: #B58B65;
+    --brown: #684B38;
+    --espresso: #35251D;
+    --white: #FFFFFF;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--cream);
+    color: var(--espresso);
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.6;
+}
+
+/* 2. Navigation Bar */
+
+header {
+    width: 100%;
+    padding: 24px 8%;
+    border-bottom: 1px solid rgba(104, 75, 56, 0.12);
+}
+
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 27px;
+    font-weight: 600;
+    color: var(--espresso);
+    text-decoration: none;
+}
+
+.logo span {
+    color: var(--caramel);
+}
+
+.nav-links {
+    display: flex;
+    gap: 38px;
+}
+
+.nav-links a,
+.favourites-link {
+    color: var(--brown);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.3s ease;
+}
+
+.nav-links a:hover,
+.favourites-link:hover {
+    color: var(--caramel);
+}
+
+.favourites-link {
+    border: 1px solid var(--beige);
+    padding: 10px 18px;
+    border-radius: 30px;
+}
+
+/* 3. Hero Section */
+
+.hero {
+    min-height: 590px;
+    padding: 110px 20px 90px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.eyebrow {
+    color: var(--caramel);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 7vw, 82px);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -2px;
+}
+
+.hero h1 span {
+    color: var(--caramel);
+    font-style: italic;
+}
+
+.hero-description {
+    max-width: 510px;
+    margin: 25px 0 35px;
+    color: #887568;
+    font-size: 15px;
+}
+
+/* 4. Search Bar */
+
+.search-container {
+    display: flex;
+    align-items: center;
+    width: min(650px, 90%);
+    background: var(--white);
+    padding: 8px;
+    border: 1px solid var(--beige);
+    border-radius: 8px;
+    box-shadow: 0 12px 35px rgba(53, 37, 29, 0.06);
+}
+
+.search-container input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    padding: 15px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--espresso);
+    background: transparent;
+}
+
+.search-container input::placeholder {
+    color: #A99B90;
+}
+
+.search-container button {
+    border: none;
+    background: var(--espresso);
+    color: var(--white);
+    padding: 15px 23px;
+    border-radius: 5px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.search-container button:hover {
+    background: var(--caramel);
+}
+
+.nearby-button {
+    margin-top: 23px;
+    background: transparent;
+    border: none;
+    color: var(--brown);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.nearby-button:hover {
+    color: var(--caramel);
+}
+
+/* 5. Explore Section */
+
+.explore-section {
+    padding: 85px 8%;
+    background: var(--ivory);
+    text-align: center;
+}
+
+.explore-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 43px;
+    font-weight: 500;
+    margin-bottom: 15px;
+}
+
+.explore-section > p:last-of-type {
+    color: #887568;
+    font-size: 14px;
+}
+
+#cafe-results {
+    margin-top: 40px;
+}
+
+/* 6. Footer */
+
+footer {
+    padding: 30px 20px;
+    text-align: center;
+    background: var(--espresso);
+    color: var(--beige);
+    font-size: 12px;
+}
+
+/* 7. Responsive Design */
+
+@media (max-width: 700px) {
+
+    header {
+        padding: 20px 5%;
+    }
+
+    .navbar {
+        flex-wrap: wrap;
+        gap: 18px;
+    }
+
+    .logo {
+        font-size: 23px;
+    }
+
+    .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 22px;
+    }
+
+    .nav-links a {
+        font-size: 12px;
+    }
+
+    .favourites-link {
+        font-size: 12px;
+        padding: 8px 12px;
+    }
+
+    .hero {
+        min-height: 520px;
+        padding: 80px 15px;
+    }
+
+    .hero h1 {
+        font-size: 48px;
+    }
+
+    .search-container {
+        flex-direction: column;
+        padding: 10px;
+    }
+
+    .search-container input {
+        width: 100%;
+    }
+
+    .search-container button {
+        width: 100%;
+    }
+
+    .explore-section {
+        padding: 65px 6%;
+    }
+
+    .explore-section h2 {
+        font-size: 34px;
+    }
+}
+/* 8. Cafe Results and Cards */
+
+.results-section {
+    min-height: 70vh;
+}
+
+.results-count {
+    color: var(--brown);
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.cafe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 24px;
+    max-width: 1150px;
+    margin: 40px auto 0;
+    text-align: left;
+}
+
+.cafe-card {
+    background: var(--white);
+    border: 1px solid var(--beige);
+    border-radius: 14px;
+    padding: 26px 24px;
+    box-shadow: 0 10px 30px rgba(53, 37, 29, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cafe-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 40px rgba(53, 37, 29, 0.10);
+}
+
+.cafe-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--espresso);
+    line-height: 1.3;
+}
+
+.cafe-address {
+    color: #887568;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.cafe-cuisine {
+    color: var(--caramel);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.cafe-hours {
+    color: var(--brown);
+    font-size: 12px;
+}
+
+.cafe-phone,
+.cafe-website {
+    color: var(--brown);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.cafe-phone:hover,
+.cafe-website:hover {
+    color: var(--caramel);
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 45px;
+    color: var(--brown);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.back-link:hover {
+    color: var(--caramel);
+}
+
+@media (max-width: 700px) {
+
+    .cafe-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* 9. Curator Box and Save Button */
+
+.curator-box {
+    max-width: 420px;
+    margin: 35px auto 0;
+    background: var(--white);
+    border: 1px solid var(--beige);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 10px 30px rgba(53, 37, 29, 0.05);
+}
+
+.curator-box label {
+    display: block;
+    color: var(--caramel);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.curator-box input {
+    width: 100%;
+    border: 1px solid var(--beige);
+    border-radius: 8px;
+    padding: 13px 15px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--espresso);
+    background: var(--cream);
+    outline: none;
+    text-align: center;
+}
+
+.curator-box input:focus {
+    border-color: var(--caramel);
+}
+
+.curator-box p {
+    color: #887568;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.save-button {
+    margin-top: auto;
+    border: 1px solid var(--beige);
+    background: transparent;
+    color: var(--brown);
+    padding: 11px 16px;
+    border-radius: 30px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.save-button:hover:not(:disabled) {
+    background: var(--espresso);
+    color: var(--white);
+    border-color: var(--espresso);
+}
+
+.save-button:disabled {
+    background: var(--beige);
+    color: var(--brown);
+    cursor: default;
+}
+
+.remove-button {
+    margin-top: auto;
+    border: none;
+    background: transparent;
+    color: #B0654A;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    padding: 0;
+}
+
+.remove-button:hover {
+    color: var(--espresso);
+}
+
+.list-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--espresso);
+    margin: 50px 0 5px;
+}
+/* 10. Map and Filters */
+
+#cafe-map {
+    height: 420px;
+    max-width: 1150px;
+    margin: 40px auto 0;
+    border: 1px solid var(--beige);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(53, 37, 29, 0.05);
+    z-index: 0;
+}
+
+.filter-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 25px;
+}
+
+.filter-box label {
+    background: var(--white);
+    border: 1px solid var(--beige);
+    border-radius: 30px;
+    padding: 10px 18px;
+    font-size: 13px;
+    color: var(--brown);
+    cursor: pointer;
+}
+
+.filter-box input {
+    accent-color: var(--caramel);
+    margin-right: 7px;
+}
+
+@media (max-width: 700px) {
+    #cafe-map {
+        height: 320px;
+    }
+}
