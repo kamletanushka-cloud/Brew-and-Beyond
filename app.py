@@ -2,9 +2,10 @@ from flask import Flask, render_template, jsonify, request
 from database.db import get_connection, create_tables
 import requests
 
+
 app = Flask(__name__)
 
-# Create database tables when application starts
+# Create the database tables when the app starts
 create_tables()
 
 
@@ -18,17 +19,19 @@ def home():
 @app.route("/favourites")
 def favourites_page():
     return render_template("favourites.html")
+
+
 # Results page for a city search
 @app.route("/results")
 def results_page():
     return render_template("results.html")
 
 
-# Search real cafes using OpenStreetMap
+# Find real cafes using OpenStreetMap
 @app.route("/api/cafes")
 def find_real_cafes():
 
-        location = request.args.get("location", "").strip()
+    location = request.args.get("location", "").strip()
     latitude = request.args.get("lat", type=float)
     longitude = request.args.get("lon", type=float)
 
@@ -68,60 +71,57 @@ def find_real_cafes():
         else:
             location = location or "near you"
 
-                               # Step 2: Search for cafes within 15 km using Overpass
-        overpass_query = f"""
-        [out:json][timeout:25];
-        (
-          node["amenity"="cafe"](around:15000,{latitude},{longitude});
-          way["amenity"="cafe"](around:15000,{latitude},{longitude});
-        );
-        out center tags;
+        # Step 2: Ask Overpass for cafes near those coordinates
+        query = f"""
+            [out:json][timeout:25];
+            (
+                node["amenity"="cafe"](around:15000,{latitude},{longitude});
+                way["amenity"="cafe"](around:15000,{latitude},{longitude});
+            );
+            out center tags;
         """
 
-        # Try the main Overpass server, then free backups
         overpass_servers = [
             "https://overpass-api.de/api/interpreter",
             "https://overpass.kumi.systems/api/interpreter",
-            "https://overpass.private.coffee/api/interpreter",
+            "https://overpass.private.coffee/api/interpreter"
         ]
 
-        cafe_data = None
+        cafes_data = None
         last_error = None
 
         for server in overpass_servers:
+
             try:
-                cafe_response = requests.post(
+                response = requests.post(
                     server,
-                    data={"data": overpass_query},
+                    data={"data": query},
                     headers=headers,
                     timeout=30
                 )
-                cafe_response.raise_for_status()
-                cafe_data = cafe_response.json()
+
+                response.raise_for_status()
+                cafes_data = response.json()
                 break
+
             except requests.RequestException as error:
                 print(f"Overpass server failed: {server} - {error}")
                 last_error = error
 
-        if cafe_data is None:
+        if cafes_data is None:
             raise last_error
 
-        # Step 3: Organise cafe information
         cafes = []
 
-        for item in cafe_data.get("elements", []):
+        for place in cafes_data.get("elements", []):
 
-            tags = item.get("tags", {})
+            tags = place.get("tags", {})
+            center = place.get("center", {})
 
-            cafe_lat = item.get("lat")
-            cafe_lon = item.get("lon")
+            cafe_latitude = place.get("lat", center.get("lat"))
+            cafe_longitude = place.get("lon", center.get("lon"))
 
-            if cafe_lat is None:
-                center = item.get("center", {})
-                cafe_lat = center.get("lat")
-                cafe_lon = center.get("lon")
-
-            if cafe_lat is None or cafe_lon is None:
+            if cafe_latitude is None or cafe_longitude is None:
                 continue
 
             address_parts = [
@@ -138,18 +138,26 @@ def find_real_cafes():
             cafes.append({
                 "name": tags.get("name", "Unnamed Cafe"),
                 "address": address or "Address unavailable",
-                "latitude": cafe_lat,
-                "longitude": cafe_lon,
+                "latitude": cafe_latitude,
+                "longitude": cafe_longitude,
                 "phone": tags.get("phone") or tags.get("contact:phone"),
                 "website": tags.get("website") or tags.get("contact:website"),
                 "opening_hours": tags.get("opening_hours"),
                 "cuisine": tags.get("cuisine")
             })
 
+        # Show named cafes first, then ones with contact info
+        cafes.sort(
+            key=lambda cafe: (
+                cafe["name"] == "Unnamed Cafe",
+                not cafe["phone"] and not cafe["website"]
+            )
+        )
+
         return jsonify({
             "location": location,
             "total": len(cafes),
-            "cafes": cafes[:50]
+            "cafes": cafes[:100]
         })
 
     except requests.RequestException as error:
@@ -157,7 +165,8 @@ def find_real_cafes():
         print("Cafe search error:", error)
 
         return jsonify({
-            "error": "Unable to contact OpenStreetMap services. Please try again."
+            "error": "Unable to contact OpenStreetMap services. "
+                     "Please try again."
         }), 502
 
 
@@ -216,31 +225,32 @@ def add_favourite():
         "message": "Cafe added to favourites!",
         "id": favourite_id
     }), 201
-        
 
 
-# Get all favourite cafes
+# Get all saved favourites
 @app.route("/api/favourites", methods=["GET"])
 def get_favourites():
 
     connection = get_connection()
 
-    favourites = connection.execute(
+    rows = connection.execute(
         "SELECT * FROM favourites ORDER BY id DESC"
     ).fetchall()
 
     connection.close()
 
-    return jsonify([dict(cafe) for cafe in favourites])
+    favourites = [dict(row) for row in rows]
+
+    return jsonify(favourites)
 
 
-# Remove a cafe from favourites
+# Remove a favourite
 @app.route("/api/favourites/<int:favourite_id>", methods=["DELETE"])
 def delete_favourite(favourite_id):
 
     connection = get_connection()
 
-    cursor = connection.execute(
+    connection.execute(
         "DELETE FROM favourites WHERE id = ?",
         (favourite_id,)
     )
@@ -248,10 +258,9 @@ def delete_favourite(favourite_id):
     connection.commit()
     connection.close()
 
-    if cursor.rowcount == 0:
-        return jsonify({"error": "Favourite not found."}), 404
-
-    return jsonify({"message": "Favourite removed successfully!"})
+    return jsonify({
+        "message": "Cafe removed from favourites!"
+    })
 
 
 if __name__ == "__main__":
