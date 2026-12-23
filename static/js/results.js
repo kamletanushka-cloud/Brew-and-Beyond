@@ -1,6 +1,8 @@
 // =====================================
 // BREW & BEYOND
 // Results Page: Map, Cards, Filters
+// Cafe data is fetched directly from
+// OpenStreetMap by the browser.
 // =====================================
 
 const resultsHeading = document.getElementById("results-heading");
@@ -242,23 +244,191 @@ function displayCafes() {
 });
 
 
+// ---- Cafe search, directly from the browser ----
+
+// Turn a city name into coordinates using Nominatim
+async function geocodeCity(location) {
+
+    const response = await fetch(
+        "https://nominatim.openstreetmap.org/search?" +
+        new URLSearchParams({
+            q: location,
+            format: "jsonv2",
+            limit: 1
+        })
+    );
+
+    if (!response.ok) {
+        throw new Error("Geocoding failed.");
+    }
+
+    const places = await response.json();
+
+    if (places.length === 0) {
+        throw new Error("Location not found.");
+    }
+
+    return {
+        latitude: parseFloat(places[0].lat),
+        longitude: parseFloat(places[0].lon)
+    };
+}
+
+
+// Ask Overpass for cafes, trying backup servers and a smaller radius
+async function fetchFromOverpass(latitude, longitude) {
+
+    const servers = [
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter"
+    ];
+
+    for (const radius of [15000, 8000]) {
+
+        const query = `
+            [out:json][timeout:20];
+            (
+                node["amenity"="cafe"](around:${radius},${latitude},${longitude});
+                way["amenity"="cafe"](around:${radius},${latitude},${longitude});
+            );
+            out center tags;
+        `;
+
+        for (const server of servers) {
+
+            try {
+
+                const response = await fetch(server, {
+                    method: "POST",
+                    body: new URLSearchParams({ data: query })
+                });
+
+                if (!response.ok) {
+                    throw new Error("Overpass server error.");
+                }
+
+                const data = await response.json();
+                const cafes = [];
+
+                data.elements.forEach(function(place) {
+
+                    const tags = place.tags || {};
+                    const center = place.center || {};
+                    const lat = place.lat ?? center.lat;
+                    const lon = place.lon ?? center.lon;
+
+                    if (lat === undefined || lon === undefined) {
+                        return;
+                    }
+
+                    const address = [
+                        tags["addr:housenumber"],
+                        tags["addr:street"],
+                        tags["addr:suburb"],
+                        tags["addr:city"]
+                    ].filter(Boolean).join(", ");
+
+                    cafes.push({
+                        name: tags.name || "Unnamed Cafe",
+                        address: address || "Address unavailable",
+                        latitude: lat,
+                        longitude: lon,
+                        phone: tags.phone || tags["contact:phone"] || null,
+                        website: tags.website || tags["contact:website"] || null,
+                        opening_hours: tags.opening_hours || null,
+                        cuisine: tags.cuisine || null
+                    });
+
+                });
+
+                if (cafes.length > 0) {
+                    return cafes;
+                }
+
+            } catch (error) {
+                console.warn("Overpass failed:", server, radius, error);
+            }
+        }
+    }
+
+    return [];
+}
+
+
+// Backup: search Nominatim directly for cafes
+async function fetchFromNominatim(location, latitude, longitude) {
+
+    let params;
+
+    if (location !== "near you") {
+        params = {
+            q: `cafe in ${location}`,
+            format: "jsonv2",
+            limit: 50,
+            addressdetails: 1,
+            extratags: 1
+        };
+    } else {
+        params = {
+            q: "cafe",
+            format: "jsonv2",
+            limit: 50,
+            addressdetails: 1,
+            extratags: 1,
+            viewbox:
+                `${longitude - 0.15},${latitude + 0.15},` +
+                `${longitude + 0.15},${latitude - 0.15}`,
+            bounded: 1
+        };
+    }
+
+    const response = await fetch(
+        "https://nominatim.openstreetmap.org/search?" +
+        new URLSearchParams(params)
+    );
+
+    if (!response.ok) {
+        throw new Error("Nominatim search failed.");
+    }
+
+    const places = await response.json();
+
+    return places.map(function(place) {
+
+        const extra = place.extratags || {};
+
+        return {
+            name: place.name || "Unnamed Cafe",
+            address: place.display_name || "Address unavailable",
+            latitude: parseFloat(place.lat),
+            longitude: parseFloat(place.lon),
+            phone: extra.phone || extra["contact:phone"] || null,
+            website: extra.website || extra["contact:website"] || null,
+            opening_hours: extra.opening_hours || null,
+            cuisine: extra.cuisine || null
+        };
+    });
+}
+
+
 // Read the city or coordinates from the address and search
 async function loadResults() {
 
     const params = new URLSearchParams(window.location.search);
     const location = params.get("location");
-    const latitude = params.get("lat");
-    const longitude = params.get("lon");
+    const latitudeParam = params.get("lat");
+    const longitudeParam = params.get("lon");
 
-    let searchUrl;
+    let latitude;
+    let longitude;
 
-    if (latitude && longitude) {
+    if (latitudeParam && longitudeParam) {
         currentLocation = "near you";
-        searchUrl = `/api/cafes?lat=${latitude}&lon=${longitude}`;
+        latitude = parseFloat(latitudeParam);
+        longitude = parseFloat(longitudeParam);
     } else if (location) {
         currentLocation = location;
-        searchUrl =
-            `/api/cafes?location=${encodeURIComponent(location)}`;
     } else {
         resultsHeading.textContent = "No city chosen yet";
         resultsSubtitle.textContent =
@@ -273,15 +443,42 @@ async function loadResults() {
 
     try {
 
-        const response = await fetch(searchUrl);
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error || "Something went wrong.");
+        if (latitude === undefined) {
+            const coords = await geocodeCity(currentLocation);
+            latitude = coords.latitude;
+            longitude = coords.longitude;
         }
 
-        allCafes = data.cafes;
-        currentLocation = data.location;
+        map.setView([latitude, longitude], 12);
+
+        allCafes = await fetchFromOverpass(latitude, longitude);
+
+        if (allCafes.length === 0) {
+            allCafes = await fetchFromNominatim(
+                currentLocation, latitude, longitude
+            );
+        }
+
+        if (allCafes.length === 0) {
+            resultsHeading.textContent = `Cafes in ${currentLocation}`;
+            cafeResults.textContent =
+                "No cafes found for this location. " +
+                "Please try another city.";
+            return;
+        }
+
+        // Named cafes first, then ones with contact info
+        allCafes.sort(function(a, b) {
+            const aScore =
+                (a.name === "Unnamed Cafe" ? 2 : 0) +
+                (!a.phone && !a.website ? 1 : 0);
+            const bScore =
+                (b.name === "Unnamed Cafe" ? 2 : 0) +
+                (!b.phone && !b.website ? 1 : 0);
+            return aScore - bScore;
+        });
+
+        allCafes = allCafes.slice(0, 100);
         displayCafes();
 
     } catch (error) {
