@@ -35,6 +35,6 @@ Then open http://127.0.0.1:5000 in your browser.
 
 ## Screenshots
 
-![Homepage](homepage.png)
-![Cafe results with map](results.png)
-![Tanushka's favourites](favourites.png)
+![Homepage](brew%26b1.png)
+![Cafe results with map](brew%26b2.png)
+![Tanushka's favourites](brew%26b3.png)
