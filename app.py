@@ -39,7 +39,7 @@ def find_real_cafes():
         return jsonify({"error": "Please enter a city."}), 400
 
     headers = {
-        "User-Agent": "BrewAndBeyond/1.0"
+        "User-Agent": "BrewAndBeyond/1.0 (cafe discovery student project)"
     }
 
     try:
@@ -71,16 +71,8 @@ def find_real_cafes():
         else:
             location = location or "near you"
 
-        # Step 2: Ask Overpass for cafes near those coordinates
-        query = f"""
-            [out:json][timeout:25];
-            (
-                node["amenity"="cafe"](around:15000,{latitude},{longitude});
-                way["amenity"="cafe"](around:15000,{latitude},{longitude});
-            );
-            out center tags;
-        """
-
+        # Step 2: Ask Overpass for cafes near those coordinates.
+        # If the wide search fails, retry with a smaller radius.
         overpass_servers = [
             "https://overpass-api.de/api/interpreter",
             "https://overpass.kumi.systems/api/interpreter",
@@ -88,63 +80,133 @@ def find_real_cafes():
         ]
 
         cafes_data = None
-        last_error = None
 
-        for server in overpass_servers:
+        for radius in [15000, 8000]:
 
-            try:
-                response = requests.post(
-                    server,
-                    data={"data": query},
-                    headers=headers,
-                    timeout=30
-                )
+            query = f"""
+                [out:json][timeout:20];
+                (
+                    node["amenity"="cafe"](around:{radius},{latitude},{longitude});
+                    way["amenity"="cafe"](around:{radius},{latitude},{longitude});
+                );
+                out center tags;
+            """
 
-                response.raise_for_status()
-                cafes_data = response.json()
+            for server in overpass_servers:
+
+                try:
+                    response = requests.post(
+                        server,
+                        data={"data": query},
+                        headers=headers,
+                        timeout=25
+                    )
+
+                    response.raise_for_status()
+                    cafes_data = response.json()
+                    break
+
+                except requests.RequestException as error:
+                    print(f"Overpass failed: {server} r={radius} - {error}")
+
+            if cafes_data is not None:
                 break
-
-            except requests.RequestException as error:
-                print(f"Overpass server failed: {server} - {error}")
-                last_error = error
-
-        if cafes_data is None:
-            raise last_error
 
         cafes = []
 
-        for place in cafes_data.get("elements", []):
+        if cafes_data is not None:
 
-            tags = place.get("tags", {})
-            center = place.get("center", {})
+            for place in cafes_data.get("elements", []):
 
-            cafe_latitude = place.get("lat", center.get("lat"))
-            cafe_longitude = place.get("lon", center.get("lon"))
+                tags = place.get("tags", {})
+                center = place.get("center", {})
 
-            if cafe_latitude is None or cafe_longitude is None:
-                continue
+                cafe_latitude = place.get("lat", center.get("lat"))
+                cafe_longitude = place.get("lon", center.get("lon"))
 
-            address_parts = [
-                tags.get("addr:housenumber"),
-                tags.get("addr:street"),
-                tags.get("addr:suburb"),
-                tags.get("addr:city")
-            ]
+                if cafe_latitude is None or cafe_longitude is None:
+                    continue
 
-            address = ", ".join(
-                part for part in address_parts if part
+                address_parts = [
+                    tags.get("addr:housenumber"),
+                    tags.get("addr:street"),
+                    tags.get("addr:suburb"),
+                    tags.get("addr:city")
+                ]
+
+                address = ", ".join(
+                    part for part in address_parts if part
+                )
+
+                cafes.append({
+                    "name": tags.get("name", "Unnamed Cafe"),
+                    "address": address or "Address unavailable",
+                    "latitude": cafe_latitude,
+                    "longitude": cafe_longitude,
+                    "phone": tags.get("phone") or tags.get("contact:phone"),
+                    "website": tags.get("website") or tags.get("contact:website"),
+                    "opening_hours": tags.get("opening_hours"),
+                    "cuisine": tags.get("cuisine")
+                })
+
+        # Step 3: Backup plan - if Overpass gave us nothing,
+        # search Nominatim directly for cafes in the area.
+        if not cafes:
+
+            print("Overpass returned nothing, trying Nominatim fallback")
+
+            if location != "near you":
+                search_params = {
+                    "q": f"cafe in {location}",
+                    "format": "jsonv2",
+                    "limit": 50,
+                    "addressdetails": 1,
+                    "extratags": 1
+                }
+            else:
+                search_params = {
+                    "q": "cafe",
+                    "format": "jsonv2",
+                    "limit": 50,
+                    "addressdetails": 1,
+                    "extratags": 1,
+                    "viewbox": (
+                        f"{longitude - 0.15},{latitude + 0.15},"
+                        f"{longitude + 0.15},{latitude - 0.15}"
+                    ),
+                    "bounded": 1
+                }
+
+            fallback_response = requests.get(
+                "https://nominatim.openstreetmap.org/search",
+                params=search_params,
+                headers=headers,
+                timeout=15
             )
 
-            cafes.append({
-                "name": tags.get("name", "Unnamed Cafe"),
-                "address": address or "Address unavailable",
-                "latitude": cafe_latitude,
-                "longitude": cafe_longitude,
-                "phone": tags.get("phone") or tags.get("contact:phone"),
-                "website": tags.get("website") or tags.get("contact:website"),
-                "opening_hours": tags.get("opening_hours"),
-                "cuisine": tags.get("cuisine")
-            })
+            fallback_response.raise_for_status()
+
+            for place in fallback_response.json():
+
+                extra = place.get("extratags") or {}
+                display_name = place.get("display_name", "")
+
+                cafes.append({
+                    "name": place.get("name") or "Unnamed Cafe",
+                    "address": display_name or "Address unavailable",
+                    "latitude": float(place["lat"]),
+                    "longitude": float(place["lon"]),
+                    "phone": extra.get("phone") or extra.get("contact:phone"),
+                    "website": extra.get("website") or extra.get("contact:website"),
+                    "opening_hours": extra.get("opening_hours"),
+                    "cuisine": extra.get("cuisine")
+                })
+
+        if not cafes:
+            return jsonify({
+                "error": "No cafes found for this location. "
+                         "Please try another city."
+            }), 404
 
         # Show named cafes first, then ones with contact info
         cafes.sort(
